@@ -9,8 +9,8 @@
     <a href="https://github.com/FuelLabs/sway-standards/actions/workflows/ci.yaml" alt="CI">
         <img src="https://github.com/FuelLabs/sway-standards/actions/workflows/ci.yaml/badge.svg" />
     </a>
-    <a href="https://crates.io/crates/forc/0.72.0" alt="forc">
-        <img src="https://img.shields.io/badge/forc-v0.72.0-orange" />
+    <a href="https://crates.io/crates/forc/0.73.1" alt="forc">
+        <img src="https://img.shields.io/badge/forc-v0.73.1-orange" />
     </a>
     <a href="./LICENSE" alt="forc">
         <img src="https://img.shields.io/github/license/FuelLabs/sway-standards" />
@@ -33,21 +33,15 @@ If you don't find what you're looking for, feel free to create an issue and prop
 
 ## Using a standard
 
-To import any standard, a dependency should be added to the project's `Forc.toml` file under `[dependencies]`.
+To import any standard, add it as a Git dependency to the project's `Forc.toml` file under `[dependencies]`, with the tag of a release of this repository. For example, to import the SRC-20 Standard:
 
-```sway
+```toml
 [dependencies]
-example = "0.0.0"
-```
-
-The standard you wish to use may be added as a dependency with the `forc add` command. For example, to import the SRC-20 Standard, use the following `forc` command:
-
-```bash
-forc add src20@0.8.0
+src20 = { git = "https://github.com/FuelLabs/sway-standards", tag = "v0.11.0" }
 ```
 
 > **NOTE:**
-> Be sure to set the tag to the latest release.
+> Be sure to set the tag to the latest release. Use the same tag for every standard that you import.
 
 You may then import your desired standard in your Sway Smart Contract as so:
 
@@ -184,7 +178,7 @@ Example of a minimal SRC-14 implementation with no access control.
 Example of a SRC-14 implementation that also implements [SRC-5](https://docs.fuel.network/docs/sway-standards/src-5-ownership/).
 
 > **Note**
-> The latest published versions of all standards use `forc v0.72.0`. The `master` branch is built against `forc v0.72.0`.
+> The standards are built against `forc v0.73.1`. `src14` and `src15` require `forc v0.73.1` or newer.
 
 <!-- TODO:
 ## Contributing

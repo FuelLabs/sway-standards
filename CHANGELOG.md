@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Version 0.11.0]
+
+### Changed v0.11.0
+
+- [#226](https://github.com/FuelLabs/sway-standards/pull/226) Updates the repository to forc `v0.73.1`.
+- [#226](https://github.com/FuelLabs/sway-standards/pull/226) The standards are imported as Git dependencies, with the tag of a release of this repository. They are no longer published to the forc.pub registry.
+
+### Breaking v0.11.0
+
+- [#226](https://github.com/FuelLabs/sway-standards/pull/226) `src14` and `src15` depend on `src5` and `src7` by path and require forc `v0.73.1` or newer. An older forc fails with a clear error.
+
 ## [Version 0.9.0]
 
 ### Fixed v0.9.0
