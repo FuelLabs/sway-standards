@@ -4,6 +4,7 @@ entry = "src15.sw"
 license = "Apache-2.0"
 name = "src15"
 version = "0.8.2"
+forc-version = "0.73.1"
 description = "The SRC-15 Standard defines arbitrary metadata for any Native Asset that is not required by other contracts onchain, in a stateless manner."
 homepage = "https://github.com/FuelLabs/sway-standards"
 repository = "https://github.com/FuelLabs/sway-standards"
@@ -13,4 +14,4 @@ categories = ["Standards", "Metadata", "Native Assets"]
 keywords = ["standard", "library"]
 
 [dependencies]
-src7 = "0.8.2"
+src7 = { path = "../src7" }

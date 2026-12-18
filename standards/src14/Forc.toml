@@ -4,6 +4,7 @@ entry = "src14.sw"
 license = "Apache-2.0"
 name = "src14"
 version = "0.8.2"
+forc-version = "0.73.1"
 description = "The SRC-14 Standard proposes a standard for simple upgradeable proxies."
 homepage = "https://github.com/FuelLabs/sway-standards"
 repository = "https://github.com/FuelLabs/sway-standards"
@@ -13,4 +14,4 @@ categories = ["Standards", "Security", "Contracts"]
 keywords = ["standard", "library"]
 
 [dependencies]
-src5 = "0.8.2"
+src5 = { path = "../src5" }
