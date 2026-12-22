@@ -11,10 +11,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - [#226](https://github.com/FuelLabs/sway-standards/pull/226) Updates the repository to forc `v0.73.1`.
 - [#226](https://github.com/FuelLabs/sway-standards/pull/226) The standards are imported as Git dependencies, with the tag of a release of this repository. They are no longer published to the forc.pub registry.
+- [#227](https://github.com/FuelLabs/sway-standards/pull/227) Adds `fuel-toolchain.toml`, which names the forc that the repository is built and tested with. CI installs that version, and also builds and tests each standard with the forc of its `forc-version`.
+- [#227](https://github.com/FuelLabs/sway-standards/pull/227) Tracks the `Forc.lock` files and builds with `--locked` in CI. `src17` and its example have none, because of the cyclic dependency with sway-libs.
 
 ### Breaking v0.11.0
 
-- [#226](https://github.com/FuelLabs/sway-standards/pull/226) `src14` and `src15` depend on `src5` and `src7` by path and require forc `v0.73.1` or newer. An older forc fails with a clear error.
+- [#226](https://github.com/FuelLabs/sway-standards/pull/226) `src14` and `src15` depend on `src5` and `src7` by path.
+- [#227](https://github.com/FuelLabs/sway-standards/pull/227) All standards require forc `v0.73.1` or newer, and say so in their `forc-version`. An older forc fails with a clear error.
+- [#227](https://github.com/FuelLabs/sway-standards/pull/227) `src17` depends on the `merkle` library of the `v0.28.0` release of [sway-libs](https://github.com/FuelLabs/sway-libs), as a Git dependency, and no longer on its registry version.
 
 ## [Version 0.9.0]
 

@@ -1,0 +1,53 @@
+name: Install forc
+description: >
+  Installs the `forc` binaries of a Sway release and adds them to the PATH.
+  Without a version, it installs the one that `fuel-toolchain.toml` names.
+
+inputs:
+  version:
+    description: The `forc` version to install, e.g. `0.73.1`. Default is the version in `fuel-toolchain.toml`.
+    required: false
+    default: ""
+
+outputs:
+  version:
+    description: The installed `forc` version.
+    value: ${{ steps.version.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Determine the forc version
+      id: version
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        if [[ -z "$VERSION" ]]; then
+          VERSION="$(sed -n 's/^forc *= *"\(.*\)".*/\1/p' fuel-toolchain.toml)"
+        fi
+        if [[ -z "$VERSION" ]]; then
+          echo "error: no forc version given, and none found in fuel-toolchain.toml" >&2
+          exit 1
+        fi
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+    - name: Download forc ${{ steps.version.outputs.version }}
+      shell: bash
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) platform=linux_amd64 ;;
+          Linux-ARM64) platform=linux_arm64 ;;
+          macOS-X64) platform=darwin_amd64 ;;
+          macOS-ARM64) platform=darwin_arm64 ;;
+          *) echo "error: unsupported runner: $RUNNER_OS-$RUNNER_ARCH" >&2; exit 1 ;;
+        esac
+        dir="$RUNNER_TEMP/forc-$VERSION"
+        mkdir -p "$dir"
+        curl -fsSL --retry 3 \
+          "https://github.com/FuelLabs/sway/releases/download/v$VERSION/forc-binaries-$platform.tar.gz" |
+          tar -xz -C "$dir"
+        echo "$dir/forc-binaries" >> "$GITHUB_PATH"
+        "$dir/forc-binaries/forc" --version

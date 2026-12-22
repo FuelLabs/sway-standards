@@ -1,0 +1,24 @@
+[[package]]
+name = "src16"
+source = "path+from-root-FEBD4F85316E78BA"
+dependencies = ["std"]
+
+[[package]]
+name = "src16_ethereum_typed_data"
+source = "member"
+dependencies = [
+    "src16",
+    "std",
+]
+
+[[package]]
+name = "src16_fuel_typed_data"
+source = "member"
+dependencies = [
+    "src16",
+    "std",
+]
+
+[[package]]
+name = "std"
+source = "git+https://github.com/fuellabs/sway?tag=v0.73.1#080135433370bb2a8bf40d0ca4f37a49efe2fba0"

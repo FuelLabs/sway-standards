@@ -11,6 +11,7 @@ name = "src17"
 organization = "FuelLabs"
 repository = "https://github.com/FuelLabs/sway-standards"
 version = "0.10.0"
+forc-version = "0.73.1"
 
 [dependencies]
-merkle = "0.26.0"
+merkle = { git = "https://github.com/FuelLabs/sway-libs", tag = "v0.28.0" }

@@ -1,0 +1,16 @@
+[[package]]
+name = "src15"
+source = "member"
+dependencies = [
+    "src7",
+    "std",
+]
+
+[[package]]
+name = "src7"
+source = "path+from-root-5C8142FCC4BCF32F"
+dependencies = ["std"]
+
+[[package]]
+name = "std"
+source = "git+https://github.com/fuellabs/sway?tag=v0.73.1#080135433370bb2a8bf40d0ca4f37a49efe2fba0"

@@ -1,0 +1,24 @@
+[[package]]
+name = "initialized_src5_example"
+source = "member"
+dependencies = [
+    "src5",
+    "std",
+]
+
+[[package]]
+name = "src5"
+source = "path+from-root-448D3AA91148076A"
+dependencies = ["std"]
+
+[[package]]
+name = "std"
+source = "git+https://github.com/fuellabs/sway?tag=v0.73.1#080135433370bb2a8bf40d0ca4f37a49efe2fba0"
+
+[[package]]
+name = "uninitialized_src5_example"
+source = "member"
+dependencies = [
+    "src5",
+    "std",
+]

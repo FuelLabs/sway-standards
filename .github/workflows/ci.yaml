@@ -1,5 +1,16 @@
 name: CI
 
+# Two `forc` versions matter in this repository, and both are checked here:
+#
+# - The newest one, which the repository is built and tested with. It is named
+#   in `fuel-toolchain.toml`, and the `install-forc` action installs it.
+# - The oldest one that a standard can be built with. It is the `forc-version`
+#   in the `Forc.toml` of the standard, and the `minimum-forc-*` jobs build and
+#   test each standard with exactly that version.
+#
+# `src17` is built by its own jobs, because of the cyclic dependency between
+# this repository and `sway-libs`. See the `build-src17` job.
+
 on:
   push:
     branches:
@@ -12,80 +23,272 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# The jobs only read the repository.
+permissions:
+  contents: read
+
 env:
   REGISTRY: ghcr.io
-  FORC_VERSION: 0.73.1
-  CORE_VERSION: 0.48.2
 
 jobs:
-  build-sway-standards:
-      runs-on: ubuntu-latest
-      strategy:
-          matrix:
-            project:
-              [
-                "standards/src3",
-                "standards/src5",
-                "standards/src6",
-                "standards/src7",
-                "standards/src10",
-                "standards/src11",
-                "standards/src12",
-                "standards/src14",
-                "standards/src15",
-                "standards/src16",
-                "standards/src17",
-                "standards/src20",
-              ]
+  build-standards-except-src17:
+    name: Build standards, except src17
+    runs-on: ubuntu-latest
+    strategy:
+      # A failing standard does not cancel the build of the others.
+      fail-fast: false
+      matrix:
+        project:
+          [
+            "standards/src3",
+            "standards/src5",
+            "standards/src6",
+            "standards/src7",
+            "standards/src10",
+            "standards/src11",
+            "standards/src12",
+            "standards/src14",
+            "standards/src15",
+            "standards/src16",
+            "standards/src20",
+          ]
 
-      steps:
-        - name: Checkout repository
-          uses: actions/checkout@v2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-        - name: Install Fuel toolchain
-          uses: FuelLabs/action-fuel-toolchain@v0.6.0
-          with:
-            name: my-toolchain
-            components: forc@${{ env.FORC_VERSION }}, fuel-core@${{ env.CORE_VERSION }}
+      - name: Install forc
+        uses: ./.github/actions/install-forc
 
-        - name: Check Sway Formatting Standards
-          run: forc fmt --path ${{ matrix.project }} --check
+      - name: Check Sway formatting
+        run: forc fmt --path ${{ matrix.project }} --check
 
-        - name: Build All Standards
-          run: forc build --error-on-warnings --path ${{ matrix.project }} --release
+      - name: Build
+        run: forc build --error-on-warnings --path ${{ matrix.project }} --release --locked
 
-  build-examples:
-      runs-on: ubuntu-latest
+      - name: Test
+        run: forc test --path ${{ matrix.project }} --release --locked
 
-      strategy:
-          matrix:
-            project:
-              [
-                "examples/src3-mint-burn",
-                "examples/src5-ownership",
-                "examples/src6-vault",
-                "examples/src7-metadata",
-                "examples/src11-security-information",
-                "examples/src12-contract-factory",
-                "examples/src14-simple-proxy",
-                "examples/src15-offchain-metadata",
-                "examples/src16-typed-data",
-                "examples/src17-naming-verification",
-                "examples/src20-native-asset",
-              ]
-      
-      steps:
-        - name: Checkout repository
-          uses: actions/checkout@v2
+  build-examples-except-src17:
+    name: Build examples, except src17
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          [
+            "examples/src3-mint-burn",
+            "examples/src5-ownership",
+            "examples/src6-vault",
+            "examples/src7-metadata",
+            "examples/src11-security-information",
+            "examples/src12-contract-factory",
+            "examples/src14-simple-proxy",
+            "examples/src15-offchain-metadata",
+            "examples/src16-typed-data",
+            "examples/src20-native-asset",
+          ]
 
-        - name: Install Fuel toolchain
-          uses: FuelLabs/action-fuel-toolchain@v0.6.0
-          with:
-            name: my-toolchain
-            components: forc@${{ env.FORC_VERSION }}, fuel-core@${{ env.CORE_VERSION }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-        - name: Check Sway Formatting Examples
-          run: forc fmt --path ${{ matrix.project }} --check
+      - name: Install forc
+        uses: ./.github/actions/install-forc
 
-        - name: Build All Examples
-          run: forc build --path ${{ matrix.project }} --release
+      - name: Check Sway formatting
+        run: forc fmt --path ${{ matrix.project }} --check
+
+      - name: Build
+        run: forc build --path ${{ matrix.project }} --release --locked
+
+  # `src17` and the cyclic dependency
+  # --------------------------------
+  #
+  # `src17` depends on the `merkle` library of `sway-libs`, and the libraries of
+  # `sway-libs` depend on the standards of this repository. So each repository
+  # names a release of the other one:
+  #
+  # - `src17`, and its example, name a tag of `sway-libs`;
+  # - the libraries of `sway-libs` name a tag of this repository.
+  #
+  # A project then gets one copy of each standard and of each library, as long
+  # as it takes the standards and the libraries from the two tags that name each
+  # other.
+  #
+  # The two tags cannot be created at the same time, so a release of both
+  # repositories goes in this order:
+  #
+  # 1. In this repository, `src17` and its example are changed to name the tag
+  #    that `sway-libs` is going to get. That tag does not exist yet, so the
+  #    `build-src17` job fails, and only that job. The
+  #    `build-src17-against-sway-libs-master` job shows that `src17` works with
+  #    the `merkle` library that is going to be tagged.
+  # 2. This repository is tagged.
+  # 3. `sway-libs` is changed to name the tag of step 2, and is tagged.
+  # 4. The `build-src17` job of step 1 is run again. It must pass now.
+  #
+  # `src17` and its example have no `Forc.lock`, and are built without
+  # `--locked`: see the `.gitignore` files in their folders.
+  build-src17:
+    name: Build src17 and its example
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install forc
+        uses: ./.github/actions/install-forc
+
+      - name: Check Sway formatting
+        run: |
+          forc fmt --path standards/src17 --check
+          forc fmt --path examples/src17-naming-verification --check
+
+      - name: Build src17
+        run: forc build --error-on-warnings --path standards/src17 --release
+
+      - name: Test src17
+        run: forc test --path standards/src17 --release
+
+      - name: Build the example
+        run: forc build --path examples/src17-naming-verification --release
+
+  # Runs only while the tag of `sway-libs` that `src17` names does not exist,
+  # which is the case between the steps 1 and 3 above. It builds and tests
+  # `src17` and its example with the `master` branch of `sway-libs` in place of
+  # the tag. The change is made in the checkout of this job only.
+  #
+  # While the tag does not exist:
+  #
+  # - `build-src17` fails and this job passes: as expected. Tag `sway-libs`,
+  #   then run `build-src17` again.
+  # - Both fail: `src17` does not work with the current `merkle` library.
+  build-src17-against-sway-libs-master:
+    name: Build src17 and its example against sway-libs master
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check whether the tag of sway-libs exists
+        id: tag
+        run: |
+          tag="$(sed -n 's|^merkle *= *{.*FuelLabs/sway-libs".*tag *= *"\(.*\)".*|\1|p' standards/src17/Forc.toml)"
+          if [[ -z "$tag" ]]; then
+            echo "error: standards/src17/Forc.toml does not name a tag of sway-libs for merkle" >&2
+            exit 1
+          fi
+          if [[ -n "$(git ls-remote --tags https://github.com/FuelLabs/sway-libs "refs/tags/$tag")" ]]; then
+            echo "The tag $tag of sway-libs exists. Nothing to do: build-src17 builds src17 with it."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The tag $tag of sway-libs does not exist. Building src17 with the master branch of sway-libs."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install forc
+        if: steps.tag.outputs.exists == 'false'
+        uses: ./.github/actions/install-forc
+
+      - name: Use the master branch of sway-libs
+        if: steps.tag.outputs.exists == 'false'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          for manifest in standards/src17/Forc.toml examples/src17-naming-verification/sparse_merkle_proof/Forc.toml; do
+            sed -i "s|\(FuelLabs/sway-libs\", *\)tag *= *\"$TAG\"|\1branch = \"master\"|" "$manifest"
+            grep -n 'FuelLabs/sway-libs", branch = "master"' "$manifest"
+          done
+
+      - name: Build src17
+        if: steps.tag.outputs.exists == 'false'
+        run: forc build --error-on-warnings --path standards/src17 --release
+
+      - name: Test src17
+        if: steps.tag.outputs.exists == 'false'
+        run: forc test --path standards/src17 --release
+
+      - name: Build the example
+        if: steps.tag.outputs.exists == 'false'
+        run: forc build --path examples/src17-naming-verification --release
+
+  # Builds and tests each standard with the `forc` version of its
+  # `forc-version`, which is the oldest version that it claims to work with.
+  #
+  # The build is not `--locked`: a `Forc.lock` holds the `std` of the `forc`
+  # that wrote it, which is the newest one.
+  minimum-forc-standards-except-src17:
+    name: Build standards with their minimum forc, except src17
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          [
+            "standards/src3",
+            "standards/src5",
+            "standards/src6",
+            "standards/src7",
+            "standards/src10",
+            "standards/src11",
+            "standards/src12",
+            "standards/src14",
+            "standards/src15",
+            "standards/src16",
+            "standards/src20",
+          ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read the minimum forc version
+        id: minimum
+        run: ./.github/workflows/scripts/minimum-forc-version.sh ${{ matrix.project }} >> "$GITHUB_OUTPUT"
+
+      - name: Install forc
+        uses: ./.github/actions/install-forc
+        with:
+          version: ${{ steps.minimum.outputs.version }}
+
+      - name: Build
+        run: forc build --error-on-warnings --path ${{ matrix.project }} --release
+
+      - name: Test
+        run: forc test --path ${{ matrix.project }} --release
+
+  # The same for `src17`. As `build-src17`, it fails while the tag of
+  # `sway-libs` that `src17` names does not exist.
+  minimum-forc-src17:
+    name: Build src17 with its minimum forc
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read the minimum forc version
+        id: minimum
+        run: ./.github/workflows/scripts/minimum-forc-version.sh standards/src17 >> "$GITHUB_OUTPUT"
+
+      - name: Install forc
+        uses: ./.github/actions/install-forc
+        with:
+          version: ${{ steps.minimum.outputs.version }}
+
+      - name: Build
+        run: forc build --error-on-warnings --path standards/src17 --release
+
+      - name: Test
+        run: forc test --path standards/src17 --release
+
+  check-forc-versions:
+    name: Check the forc versions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check the forc versions of the repository
+        run: ./.github/workflows/scripts/check-forc-versions.sh

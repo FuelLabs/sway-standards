@@ -7,7 +7,7 @@ Standards in this repository may be in various stages of development. Use of dra
 If you don't find what you're looking for, feel free to create an issue and propose a new standard!
 
 > **Note**
-> The standards are built against `forc v0.73.1`. `src14` and `src15` require `forc v0.73.1` or newer.
+> The standards are built against `forc v0.73.1` and require `forc v0.73.1` or newer.
 
 ## Using a standard
 

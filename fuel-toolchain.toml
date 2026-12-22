@@ -1,0 +1,10 @@
+# The toolchain that this repository is built and tested with.
+#
+# `fuelup` uses it for every `forc` command run in the repository, and CI
+# installs the `forc` version that is named here. The oldest `forc` that a
+# standard can be built with is the `forc-version` in its `Forc.toml`.
+[toolchain]
+channel = "testnet"
+
+[components]
+forc = "0.73.1"
