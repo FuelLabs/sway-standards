@@ -7,18 +7,58 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Version 0.11.0]
 
+### Added v0.11.0
+
+- [#200](https://github.com/FuelLabs/sway-standards/pull/200) Adds a README to each standard.
+- [#210](https://github.com/FuelLabs/sway-standards/pull/210) Adds development scripts and `just` recipes.
+- [#212](https://github.com/FuelLabs/sway-standards/pull/212) Adds benchmarking infrastructure and benchmarks for the SRC-16 standard.
+- [#217](https://github.com/FuelLabs/sway-standards/pull/217) Adds the `as_<type>` and `is_<type>` methods to `Metadata` of the SRC-7 standard.
+- [#227](https://github.com/FuelLabs/sway-standards/pull/227) Adds `fuel-toolchain.toml`, which names the forc that the repository is built and tested with. CI installs that version, and also builds and tests each standard with the forc of its `forc-version`.
+
 ### Changed v0.11.0
 
+- [#201](https://github.com/FuelLabs/sway-standards/pull/201) Updates the repository to forc `v0.69.0`.
+- [#205](https://github.com/FuelLabs/sway-standards/pull/205) Updates the repository to forc `v0.70.2`.
+- [#211](https://github.com/FuelLabs/sway-standards/pull/211) Updates the repository to forc `v0.71.2`.
+- [#214](https://github.com/FuelLabs/sway-standards/pull/214) Updates the repository to forc `v0.72.0`.
 - [#226](https://github.com/FuelLabs/sway-standards/pull/226) Updates the repository to forc `v0.73.1`.
+- [#209](https://github.com/FuelLabs/sway-standards/pull/209) Fixes typos in the docs and in the doc-comments of the standards.
+- [#225](https://github.com/FuelLabs/sway-standards/pull/225) Removes the workflow that published the standards to the forc.pub registry.
 - [#226](https://github.com/FuelLabs/sway-standards/pull/226) The standards are imported as Git dependencies, with the tag of a release of this repository. They are no longer published to the forc.pub registry.
-- [#227](https://github.com/FuelLabs/sway-standards/pull/227) Adds `fuel-toolchain.toml`, which names the forc that the repository is built and tested with. CI installs that version, and also builds and tests each standard with the forc of its `forc-version`.
 - [#227](https://github.com/FuelLabs/sway-standards/pull/227) Tracks the `Forc.lock` files and builds with `--locked` in CI. `src17` and its example have none, because of the cyclic dependency with sway-libs.
+
+### Fixed v0.11.0
+
+- [#213](https://github.com/FuelLabs/sway-standards/pull/213) Fixes the SRC-16 standard to follow EIP-712.
+- [#219](https://github.com/FuelLabs/sway-standards/pull/219) Makes `build.sh` portable on macOS.
 
 ### Breaking v0.11.0
 
+- [#213](https://github.com/FuelLabs/sway-standards/pull/213) The SRC-16 standard has a new API: a `Domain` enum that wraps the Fuel and the Ethereum domain separator, and domain separators with optional fields. It hashes without the length prefix of the standard library encoding, so the hashes differ from those of the earlier implementation.
+- [#214](https://github.com/FuelLabs/sway-standards/pull/214) The SRC-17 standard no longer has its own `AbiEncode` and `AbiDecode` implementations, and uses the generated ones.
 - [#226](https://github.com/FuelLabs/sway-standards/pull/226) `src14` and `src15` depend on `src5` and `src7` by path.
 - [#227](https://github.com/FuelLabs/sway-standards/pull/227) All standards require forc `v0.73.1` or newer, and say so in their `forc-version`. An older forc fails with a clear error.
 - [#227](https://github.com/FuelLabs/sway-standards/pull/227) `src17` depends on the `merkle` library of the `v0.28.0` release of [sway-libs](https://github.com/FuelLabs/sway-libs), as a Git dependency, and no longer on its registry version.
+
+1. The dependencies in your `Forc.toml` file must be updated. Take every standard from the same tag.
+
+    Before:
+
+    ```toml
+    [dependencies]
+    src20 = "0.8.2"
+    src7 = "0.8.3"
+    ```
+
+    After:
+
+    ```toml
+    [dependencies]
+    src20 = { git = "https://github.com/FuelLabs/sway-standards", tag = "v0.11.0" }
+    src7 = { git = "https://github.com/FuelLabs/sway-standards", tag = "v0.11.0" }
+    ```
+
+2. If you also use sway-libs, take its libraries from the `v0.28.0` release of sway-libs. That release and this one name each other, so a project gets one copy of each standard and of each library.
 
 ## [Version 0.9.0]
 
