@@ -1,0 +1,24 @@
+[[package]]
+name = "multi_src20_asset"
+source = "member"
+dependencies = [
+    "src20",
+    "std",
+]
+
+[[package]]
+name = "single_src20_asset"
+source = "member"
+dependencies = [
+    "src20",
+    "std",
+]
+
+[[package]]
+name = "src20"
+source = "path+from-root-1B220BCB5DC48A05"
+dependencies = ["std"]
+
+[[package]]
+name = "std"
+source = "git+https://github.com/fuellabs/sway?tag=v0.73.1#080135433370bb2a8bf40d0ca4f37a49efe2fba0"

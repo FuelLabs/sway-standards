@@ -178,7 +178,7 @@ Example of a minimal SRC-14 implementation with no access control.
 Example of a SRC-14 implementation that also implements [SRC-5](https://docs.fuel.network/docs/sway-standards/src-5-ownership/).
 
 > **Note**
-> The standards are built against `forc v0.73.1`. `src14` and `src15` require `forc v0.73.1` or newer.
+> The standards are built against `forc v0.73.1` and require `forc v0.73.1` or newer.
 
 <!-- TODO:
 ## Contributing

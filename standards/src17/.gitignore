@@ -1,0 +1,12 @@
+# `src17` and its example have no `Forc.lock`.
+#
+# `src17` depends on the `merkle` library of `sway-libs`, and `sway-libs` depends
+# on the standards of this repository. A lock file holds the commit of every Git
+# dependency. The lock files of `sway-libs` hold the commit of a release of this
+# repository, so this repository cannot hold the commit of that release of
+# `sway-libs`: the commit would have to exist before itself.
+#
+# So `src17` names the release of `sway-libs` only by its tag, and is built
+# without `--locked`. How a release of both repositories is made is described at
+# the `build-src17` job in `.github/workflows/ci.yaml`.
+Forc.lock
